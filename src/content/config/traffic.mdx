@@ -158,6 +158,9 @@ rc-service monitor-agent restart
 出厂是 UTC 的 VPS、没设 `TZ` 的 Docker，hub 的时区都是 UTC，东八区要到早上 8 点才跨日。面板的设置页发现
 hub 的时区和浏览器不一致时会提示，点「改用」再保存即可。
 
+选时区要求 hub 所在机器装了时区数据（tzdata）。Docker 镜像自带，Debian、Ubuntu 默认装着；精简的 Alpine 要先
+`apk add tzdata`，没装时保存会提示。装上之后直接再保存，不用重启 hub。
+
 ## 手工校正
 
 在编辑节点里展开**流量校正**，按 GB 填入总流量或本月流量，用于换机器、迁移或修正一次误算。
