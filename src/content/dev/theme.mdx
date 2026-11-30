@@ -245,6 +245,29 @@ const groups = [...new Set(nodes.map((n) => n.group ?? "").filter(Boolean))]
 
 站长的私有备注是另一个 key `remark`，访客拿不到，见下文[匿名拿不到什么](#匿名拿不到什么)。
 
+## 流量的进制
+
+每个节点带一个 `traffic_base`：这台节点的商家怎么算 1 GB，`1024`（1 GB = 1024 MB）或 `1000`（1 GB = 1000 MB）。
+接口里的流量（`total_rx`、`month_used`、`day_rx` 这些）和 `traffic_limit` 始终是字节，额度已经按商家的算法换算好，
+所以不读这个字段，百分比和进度条也是对的；读了，显示出来的数字才和商家后台一致。
+
+```ts
+// 旧 hub 没有 traffic_base，按 1024
+const base = node.traffic_base === 1000 ? 1000 : 1024
+
+function bytes(n: number, base = 1024) {
+  const units = ["B", "KB", "MB", "GB", "TB", "PB"]
+  if (!n || n < 1) return "0 B"
+  const i = Math.min(Math.floor(Math.log(n) / Math.log(base)), units.length - 1)
+  return `${(n / base ** i).toFixed(i ? 2 : 0)} ${units[i]}`
+}
+
+bytes(node.month_used, base) // 千进制商家用了 5×10¹¹ 字节：「500.00 GB」，按 1024 是「465.66 GB」
+```
+
+- **只用在这台节点自己的流量上**：累计、本月、今日和额度。网速、内存、硬盘照旧按 1024
+- **跨节点的合计按 1024**：各台的进制可能不同，加起来的总流量没有统一的商家算法
+
 ## 主题设置
 
 公告、布局、显示哪些区块这类**整个站点共用**的选项，在 `theme.json` 的 `config` 里声明。面板**主题**页的
@@ -506,6 +529,7 @@ iOS 会把透明的地方填成黑色，这张图要用不透明的底色。
 | 站点图标 | 1.3.2 及更早 | `/favicon.svg`、`/apple-touch-icon.png` 总是主题自带的那个 |
 | `/api/ws?gzip` | 1.3.2 及更早 | 忽略参数，推文本帧 |
 | `last_seen_ago` | 1.3.2 及更早 | 拿 `last_seen` 和浏览器时钟自己算，`last_seen` 为 0 是从未上报；`null` 同样是从未上报，和没有这个 key 分开判断 |
+| `traffic_base` | 1.5.2 及更早 | 按 1024 |
 
 `expires_in` 为 `null` 表示没有到期日，要和「没有这个 key」分开判断：
 
