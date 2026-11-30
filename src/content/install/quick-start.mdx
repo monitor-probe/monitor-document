@@ -22,7 +22,7 @@ docker run -d --name monitor --restart unless-stopped \
   stqfdyr/monitor
 ```
 
-`TZ` 设成 hub 所在的时区。应急密码在容器日志里：
+`TZ` 设成你所在的时区，装好后也能在面板「设置 → 时区」里改。应急密码在容器日志里：
 
 ```bash
 docker logs monitor | grep Emergency

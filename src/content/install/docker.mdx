@@ -8,7 +8,7 @@ docker run -d --name monitor --restart unless-stopped \
 支持 x86_64 与 aarch64。
 
 - `127.0.0.1:28080`：端口只对本机开放，域名由[反向代理](/install/reverse-proxy)接进来，上游写 `127.0.0.1:28080`
-- `TZ`：hub 所在的时区，必须设，见下方说明
+- `TZ`：hub 的时区，见下方说明
 - `/data`：数据库和主题都在这里
 
 `docker logs` 里每次启动都有一条 `this hub answers plain HTTP` 开头的告警：hub 在容器里看不到宿主机上
@@ -24,8 +24,8 @@ docker logs monitor | grep Emergency
 忘了见[重置应急密码](/config/auth#重置应急密码)。
 
 <Note warn>
-  今日流量、月度周期和到期日都按本地日期切换。不设 `TZ` 就按 UTC 算，东八区要到早上 8 点才跨日，
-  而且没有任何报错。
+  今日流量、月度周期和到期日都按日期切换。`TZ` 和面板「设置 → 时区」都不设时按 UTC 算，东八区要到早上
+  8 点才跨日。见[时区](/config/traffic#时区)。
 </Note>
 
 ## compose
