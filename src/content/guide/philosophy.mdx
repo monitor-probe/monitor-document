@@ -28,6 +28,10 @@ hub 因此改不了自己的二进制，可写的只有数据库和主题所在�
 其余几行不受影响。agent 不用 `DynamicUser` 正是因为这一点：带着它的单元在这种容器里无法启动，
 报 `226/NAMESPACE`。
 
+systemd 没有 `CAP_SYS_ADMIN` 的容器（无特权 Podman、不给该能力的 LXC）装不上 seccomp 过滤：脚本不写「提权」一行里的
+`RestrictSUIDSGID`、「隔离」一行里的 `PrivateDevices` 和「网络」一行，安装时输出一行提示，其余照常。
+hub 1.6.1 之前的一键脚本在这种容器里会以 `217/USER` 启动失败。
+
 节点 token 写在 `/opt/monitor/agent.env`，权限 `0600`，不写进服务定义，因为服务定义会出现在
 `systemctl cat` 和日志里。
 
